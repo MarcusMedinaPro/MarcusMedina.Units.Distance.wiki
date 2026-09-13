@@ -1,47 +1,43 @@
 # Getting Started
 
-## Install
+## Installation
 
 ```bash
 dotnet add package MarcusMedina.Units.Distance
 ```
 
-**Requirements:** .NET 10.0+, C# 14.0+
+Targets `net10.0` (C# 14.0).
 
-## Philosophy
-
-`Distance` is a `readonly struct` that always stores its value internally as metres. Each unit family lives in its own namespace and adds two kinds of extension methods:
-
-- A **creation** extension on `int`/`double`, e.g. `42.Kilometers()` or `4.24.LightYears()`, which produces a `Distance`.
-- A **conversion** extension on `Distance`, e.g. `distance.ToMiles()` or `distance.ToParsecs()`, which returns a plain `double`.
-
-Because the underlying storage is always metres, distances created from completely different scales — a construction measurement in feet, a road trip in kilometres, a star's distance in light-years — can be freely combined in the same expression without manual conversion. You only need to `using` the namespace(s) for the units you actually want, covering: `Metric`, `US`, `British`, `BritishOld`, `Swedish`, `SwedishOld`, `Astronomical`, and `Microscopic`.
-
-Arithmetic (`+`, `-`, `*`, `/`) and full comparison operators (`<`, `>`, `==`, etc.) are supported directly on `Distance` values.
-
-## First example
+## Your first conversion
 
 ```csharp
 using MarcusMedina.Units.Distance.Metric;
-using MarcusMedina.Units.Distance.British;
 using MarcusMedina.Units.Distance.Astronomical;
+using MarcusMedina.Units.Distance.SwedishOld;
 
-// Create distances from wildly different scales
-Distance commute = 12.5.Kilometers();
-Distance shelf    = 6.Feet();
-Distance star     = 4.24.LightYears();
+// Create a Distance from any supported unit
+Distance trip = 42.Kilometers();
+Distance star = 4.24.LightYears();
 
-// Convert to whichever unit you need to display
-double commuteInMiles = commute.ToMiles();  // ≈ 7.77
-double shelfInMeters  = shelf.ToMeters();   // ≈ 1.83
-double starInParsecs  = star.ToParsecs();   // ≈ 1.3
+// Convert to whatever unit you need
+double miles   = trip.ToMiles();     // ≈ 26.1 (needs MarcusMedina.Units.Distance.British)
+double parsecs = star.ToParsecs();   // ≈ 1.3
 
-// Mixing units in arithmetic is always safe —
-// Distance is stored internally in meters regardless of the unit used to create it
-Distance total = commute + 500.Meters();
+// Historical Swedish units work the same way
+Distance oldMap = 10.Alnar();
 
-// Comparisons work directly on Distance values
-bool starIsFarther = star > commute;
+// Arithmetic works directly on Distance values
+Distance total = trip + 1.SwedishMiles();
+
+// Comparisons
+bool farther = star > trip;
 ```
 
-Next: see the [[API Reference]] for the full list of supported units across all eight unit families — including astronomical and microscopic scales.
+## The core idea
+
+`Distance` is a readonly struct that always stores its value internally as meters. Every unit family — metric, US customary, British (current and historical), Swedish (modern and historical), astronomical, and microscopic — is just a pair of extension methods: one that creates a `Distance` by converting a raw number into meters, and one (`To...()`) that converts back out. Because every `Distance` shares the same internal representation, you can freely mix units from wildly different scales in the same expression — kilometers plus Swedish miles, or light-years compared against a road trip — without ever risking a unit mismatch.
+
+## Next steps
+
+- [API Overview](API-Overview) for the full list of unit extension methods and conversion factors
+- [Advanced Usage](Advanced-Usage) for operators, comparisons, formatting, and a couple of easter eggs
